@@ -1,0 +1,373 @@
+@prefix : <http://example.org/diagnostic-digestif#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/diagnostic-digestif> a owl:Ontology ;
+    rdfs:label "Ontologie d'Aide au Diagnostic Médical Digestif"@fr ;
+    rdfs:comment "Ontologie formalisant les connaissances médicales digestives pour la classification automatique des cas cliniques par inférence sous HermiT."@fr .
+
+#################################################################
+#    Object Properties
+#################################################################
+
+:presenteManifestation a owl:ObjectProperty ;
+    owl:inverseOf :estPresenteeDans ;
+    rdfs:domain :CasClinique ;
+    rdfs:range :ManifestationClinique ;
+    rdfs:label "présente manifestation"@fr ;
+    rdfs:comment "Relie un cas clinique à une manifestation clinique observée ou rapportée."@fr .
+
+:estPresenteeDans a owl:ObjectProperty ;
+    owl:inverseOf :presenteManifestation ;
+    rdfs:domain :ManifestationClinique ;
+    rdfs:range :CasClinique ;
+    rdfs:label "est présentée dans"@fr ;
+    rdfs:comment "Propriété inverse reliant une manifestation clinique au cas clinique associé."@fr .
+
+:aEffectueExamen a owl:ObjectProperty ;
+    owl:inverseOf :estEffectuePour ;
+    rdfs:domain :CasClinique ;
+    rdfs:range :ExamenMedical ;
+    rdfs:label "a effectué examen"@fr ;
+    rdfs:comment "Relie un cas clinique à un examen paraclinique réalisé."@fr .
+
+:estEffectuePour a owl:ObjectProperty ;
+    owl:inverseOf :aEffectueExamen ;
+    rdfs:domain :ExamenMedical ;
+    rdfs:range :CasClinique ;
+    rdfs:label "est effectué pour"@fr ;
+    rdfs:comment "Propriété inverse reliant un examen médical au cas clinique pour lequel il a été prescrit."@fr .
+
+:aPourResultat a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :ExamenMedical ;
+    rdfs:range :ResultatExamen ;
+    rdfs:label "a pour résultat"@fr ;
+    rdfs:comment "Relie un examen médical au résultat obtenu (propriété fonctionnelle : un examen a un résultat unique)."@fr .
+
+:associeA a owl:ObjectProperty ;
+    rdfs:domain :ResultatExamen ;
+    rdfs:range :Maladie ;
+    rdfs:label "associé à"@fr ;
+    rdfs:comment "Relie un résultat d'examen à une maladie diagnostique de référence."@fr .
+
+#################################################################
+#    Data Properties
+#################################################################
+
+:aValeurCRP a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :ResultatExamen ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "a valeur CRP"@fr ;
+    rdfs:comment "Concentration sérique de Protéine C-Réactive mesurée en mg/L (décimal strict)."@fr .
+
+:aIdentifiantCas a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain :CasClinique ;
+    rdfs:range xsd:string ;
+    rdfs:label "identifiant cas"@fr ;
+    rdfs:comment "Code d'identification anonyme du cas clinique."@fr .
+
+#################################################################
+#    Classes & Hiérarchie
+#################################################################
+
+:CasClinique a owl:Class ;
+    rdfs:label "Cas clinique"@fr ;
+    rdfs:comment "Représente un épisode clinique étudié pour un patient donné."@fr .
+
+:ManifestationClinique a owl:Class ;
+    rdfs:label "Manifestation clinique"@fr ;
+    rdfs:comment "Ensemble des plaintes fonctionnelles ou anomalies constatées chez le patient."@fr .
+
+:Symptome a owl:Class ;
+    rdfs:subClassOf :ManifestationClinique ;
+    owl:disjointWith :SigneClinique ;
+    rdfs:label "Symptôme"@fr ;
+    rdfs:comment "Trouble subjectif ressenti et rapporté par le patient."@fr .
+
+:SigneClinique a owl:Class ;
+    rdfs:subClassOf :ManifestationClinique ;
+    rdfs:label "Signe clinique"@fr ;
+    rdfs:comment "Signe physique objectif constaté par le clinicien lors de l'examen physique."@fr .
+
+:DouleurAbdominale a owl:Class ;
+    rdfs:subClassOf :Symptome ;
+    rdfs:label "Douleur abdominale"@fr .
+
+:Nausee a owl:Class ;
+    rdfs:subClassOf :Symptome ;
+    rdfs:label "Nausée"@fr .
+
+:Vomissement a owl:Class ;
+    rdfs:subClassOf :Symptome ;
+    rdfs:label "Vomissement"@fr .
+
+:Fievre a owl:Class ;
+    rdfs:subClassOf :Symptome ;
+    owl:disjointWith :AbsenceFievre ;
+    rdfs:label "Fièvre"@fr .
+
+:BrulureEpigastrique a owl:Class ;
+    rdfs:subClassOf :Symptome ;
+    rdfs:label "Brûlure épigastrique"@fr .
+
+:DefenseAbdominale a owl:Class ;
+    rdfs:subClassOf :SigneClinique ;
+    rdfs:label "Défense abdominale"@fr .
+
+:AbsenceFievre a owl:Class ;
+    rdfs:subClassOf :SigneClinique ;
+    rdfs:label "Absence de fièvre"@fr .
+
+:ExamenMedical a owl:Class ;
+    rdfs:label "Examen médical"@fr ;
+    rdfs:comment "Investigation paraclinique (imagerie ou biologie) prescrite pour un cas clinique."@fr .
+
+:BilanBiologique a owl:Class ;
+    rdfs:subClassOf :ExamenMedical ;
+    rdfs:label "Bilan biologique"@fr .
+
+:ExamenImagerie a owl:Class ;
+    rdfs:subClassOf :ExamenMedical ;
+    rdfs:label "Examen d'imagerie"@fr .
+
+:AnalyseCRP a owl:Class ;
+    rdfs:subClassOf :BilanBiologique ;
+    rdfs:label "Analyse CRP"@fr .
+
+:EchographieAbdominale a owl:Class ;
+    rdfs:subClassOf :ExamenImagerie ;
+    rdfs:label "Échographie abdominale"@fr .
+
+:EndoscopieDigestive a owl:Class ;
+    rdfs:subClassOf :ExamenImagerie ;
+    rdfs:label "Endoscopie digestive"@fr .
+
+:ResultatExamen a owl:Class ;
+    rdfs:label "Résultat d'examen"@fr ;
+    rdfs:comment "Conclusion ou mesure issue de la réalisation d'un examen médical."@fr .
+
+:ResultatPositif a owl:Class ;
+    rdfs:subClassOf :ResultatExamen ;
+    owl:disjointWith :ResultatNegatif ;
+    rdfs:label "Résultat positif"@fr .
+
+:ResultatNegatif a owl:Class ;
+    rdfs:subClassOf :ResultatExamen ;
+    rdfs:label "Résultat négatif"@fr .
+
+:ResultatNormal a owl:Class ;
+    rdfs:subClassOf :ResultatExamen ;
+    owl:disjointWith :ResultatAnormal ;
+    rdfs:label "Résultat normal"@fr .
+
+:ResultatAnormal a owl:Class ;
+    rdfs:subClassOf :ResultatExamen ;
+    rdfs:label "Résultat anormal"@fr .
+
+:ResultatInflammatoireMarque a owl:Class ;
+    rdfs:subClassOf :ResultatExamen ;
+    rdfs:label "Résultat inflammatoire marqué"@fr ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :ResultatExamen
+            [
+                a owl:Restriction ;
+                owl:onProperty :aValeurCRP ;
+                owl:someValuesFrom [
+                    a rdfs:Datatype ;
+                    owl:onDatatype xsd:decimal ;
+                    owl:withRestrictions ( [ xsd:minInclusive 50.0 ] )
+                ]
+            ]
+        )
+    ] .
+
+:Maladie a owl:Class ;
+    rdfs:label "Maladie"@fr ;
+    rdfs:comment "Pathologie digestive nosologique de référence."@fr .
+
+:AppendiciteAigue a owl:Class, owl:NamedIndividual, :Maladie ;
+    rdfs:subClassOf :Maladie ;
+    rdfs:label "Appendicite aiguë"@fr .
+
+:GastroEnterite a owl:Class, owl:NamedIndividual, :Maladie ;
+    rdfs:subClassOf :Maladie ;
+    rdfs:label "Gastro-entérite"@fr .
+
+:GastriteAigue a owl:Class, owl:NamedIndividual, :Maladie ;
+    rdfs:subClassOf :Maladie ;
+    rdfs:label "Gastrite aiguë"@fr .
+
+:Diagnostic a owl:Class ;
+    rdfs:label "Diagnostic"@fr ;
+    rdfs:comment "Catégories de cas cliniques inférés à partir des règles logiques."@fr .
+
+:DiagnosticDigestif a owl:Class ;
+    rdfs:subClassOf :Diagnostic ;
+    rdfs:label "Diagnostic digestif"@fr .
+
+:DiagnosticAppendicite a owl:Class ;
+    rdfs:subClassOf :DiagnosticDigestif ;
+    rdfs:label "Diagnostic d'appendicite aiguë"@fr ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :CasClinique
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :DouleurAbdominale ]
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :Fievre ]
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :DefenseAbdominale ]
+            [ a owl:Restriction ; owl:onProperty :aEffectueExamen ; owl:someValuesFrom [
+                a owl:Class ;
+                owl:intersectionOf (
+                    :EchographieAbdominale
+                    [ a owl:Restriction ; owl:onProperty :aPourResultat ; owl:someValuesFrom :ResultatAnormal ]
+                )
+            ] ]
+        )
+    ] .
+
+:DiagnosticGastroEnterite a owl:Class ;
+    rdfs:subClassOf :DiagnosticDigestif ;
+    rdfs:label "Diagnostic de gastro-entérite"@fr ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :CasClinique
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :Nausee ]
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :Vomissement ]
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :Fievre ]
+            [ a owl:Restriction ; owl:onProperty :aEffectueExamen ; owl:someValuesFrom [
+                a owl:Class ;
+                owl:intersectionOf (
+                    :BilanBiologique
+                    [ a owl:Restriction ; owl:onProperty :aPourResultat ; owl:someValuesFrom [
+                        a owl:Restriction ; owl:onProperty :associeA ; owl:someValuesFrom [
+                            a owl:Class ; owl:oneOf ( :GastroEnterite )
+                        ]
+                    ] ]
+                )
+            ] ]
+        )
+    ] .
+
+:DiagnosticGastrite a owl:Class ;
+    rdfs:subClassOf :DiagnosticDigestif ;
+    rdfs:label "Diagnostic de gastrite aiguë"@fr ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :CasClinique
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :BrulureEpigastrique ]
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :AbsenceFievre ]
+            [ a owl:Restriction ; owl:onProperty :aEffectueExamen ; owl:someValuesFrom [
+                a owl:Class ;
+                owl:intersectionOf (
+                    :EndoscopieDigestive
+                    [ a owl:Restriction ; owl:onProperty :aPourResultat ; owl:someValuesFrom :ResultatAnormal ]
+                )
+            ] ]
+        )
+    ] .
+
+:CasDigestifUrgent a owl:Class ;
+    rdfs:subClassOf :DiagnosticDigestif ;
+    rdfs:label "Cas digestif urgent"@fr ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            :CasClinique
+            [ a owl:Restriction ; owl:onProperty :presenteManifestation ; owl:someValuesFrom :DefenseAbdominale ]
+            [ a owl:Restriction ; owl:onProperty :aEffectueExamen ; owl:someValuesFrom [
+                a owl:Class ;
+                owl:intersectionOf (
+                    :BilanBiologique
+                    [ a owl:Restriction ; owl:onProperty :aPourResultat ; owl:someValuesFrom :ResultatInflammatoireMarque ]
+                )
+            ] ]
+        )
+    ] .
+
+#################################################################
+#    Individus (Cas Cliniques D1, D2, D3)
+#################################################################
+
+### CAS D1
+:D1 a owl:NamedIndividual , :CasClinique ;
+    :aIdentifiantCas "CAS-D1" ;
+    :presenteManifestation :douleur_D1 , :fievre_D1 , :defense_D1 ;
+    :aEffectueExamen :echo_D1 , :crp_D1 ;
+    rdfs:label "Cas Clinique D1"@fr .
+
+:douleur_D1 a owl:NamedIndividual , :DouleurAbdominale ;
+    rdfs:label "Douleur abdominale (D1)"@fr .
+
+:fievre_D1 a owl:NamedIndividual , :Fievre ;
+    rdfs:label "Fièvre (D1)"@fr .
+
+:defense_D1 a owl:NamedIndividual , :DefenseAbdominale ;
+    rdfs:label "Défense abdominale (D1)"@fr .
+
+:echo_D1 a owl:NamedIndividual , :EchographieAbdominale ;
+    :aPourResultat :res_echo_D1 ;
+    rdfs:label "Échographie abdominale (D1)"@fr .
+
+:res_echo_D1 a owl:NamedIndividual , :ResultatAnormal ;
+    :associeA :AppendiciteAigue ;
+    rdfs:label "Résultat anormal écho (D1)"@fr .
+
+:crp_D1 a owl:NamedIndividual , :AnalyseCRP ;
+    :aPourResultat :res_crp_D1 ;
+    rdfs:label "Analyse CRP (D1)"@fr .
+
+:res_crp_D1 a owl:NamedIndividual , :ResultatExamen ;
+    :aValeurCRP "82.5"^^xsd:decimal ;
+    rdfs:label "Résultat CRP 82.5 (D1)"@fr .
+
+### CAS D2
+:D2 a owl:NamedIndividual , :CasClinique ;
+    :aIdentifiantCas "CAS-D2" ;
+    :presenteManifestation :nausee_D2 , :vomissement_D2 , :fievre_D2 ;
+    :aEffectueExamen :crp_D2 ;
+    rdfs:label "Cas Clinique D2"@fr .
+
+:nausee_D2 a owl:NamedIndividual , :Nausee ;
+    rdfs:label "Nausée (D2)"@fr .
+
+:vomissement_D2 a owl:NamedIndividual , :Vomissement ;
+    rdfs:label "Vomissement (D2)"@fr .
+
+:fievre_D2 a owl:NamedIndividual , :Fievre ;
+    rdfs:label "Fièvre (D2)"@fr .
+
+:crp_D2 a owl:NamedIndividual , :AnalyseCRP ;
+    :aPourResultat :res_crp_D2 ;
+    rdfs:label "Analyse CRP (D2)"@fr .
+
+:res_crp_D2 a owl:NamedIndividual , :ResultatPositif ;
+    :associeA :GastroEnterite ;
+    :aValeurCRP "24.0"^^xsd:decimal ;
+    rdfs:label "Résultat CRP 24.0 positif (D2)"@fr .
+
+### CAS D3
+:D3 a owl:NamedIndividual , :CasClinique ;
+    :aIdentifiantCas "CAS-D3" ;
+    :presenteManifestation :brulure_D3 , :absence_fievre_D3 ;
+    :aEffectueExamen :endo_D3 ;
+    rdfs:label "Cas Clinique D3"@fr .
+
+:brulure_D3 a owl:NamedIndividual , :BrulureEpigastrique ;
+    rdfs:label "Brûlure épigastrique (D3)"@fr .
+
+:absence_fievre_D3 a owl:NamedIndividual , :AbsenceFievre ;
+    rdfs:label "Absence de fièvre (D3)"@fr .
+
+:endo_D3 a owl:NamedIndividual , :EndoscopieDigestive ;
+    :aPourResultat :res_endo_D3 ;
+    rdfs:label "Endoscopie digestive (D3)"@fr .
+
+:res_endo_D3 a owl:NamedIndividual , :ResultatAnormal ;
+    :associeA :GastriteAigue ;
+    rdfs:label "Résultat anormal endoscopie (D3)"@fr .

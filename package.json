@@ -1,0 +1,20 @@
+{
+  "name": "digestive-diagnosis-ontology",
+  "version": "1.0.0",
+  "description": "OWL 2 DL ontology and interactive clinical case tester for automated digestive medical diagnosis (Protégé + HermiT + Web Tester).",
+  "main": "src/ontologyEngine.js",
+  "scripts": {
+    "test": "node --test tests/ontologyEngine.test.js"
+  },
+  "keywords": [
+    "semantic-web",
+    "owl",
+    "turtle",
+    "protege",
+    "hermit",
+    "ontology",
+    "medical-diagnosis",
+    "clinical-decision-support"
+  ],
+  "license": "MIT"
+}

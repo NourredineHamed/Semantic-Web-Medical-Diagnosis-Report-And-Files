@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testeur de Cas Cliniques – Diagnostic Digestif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <div id="status-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white bg-slate-800 transition-opacity duration-200"></div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-sky-700">Sujet 1 • Système expert pédagogique (OWL)</p>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">Testeur de cas cliniques – Diagnostic digestif</h1>
+        <p class="text-sm text-slate-600 mt-1">Chargez l'ontologie de départ ou votre ontologie complétée (.ttl / .owl) puis testez vos cas cliniques.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="ontology-file-input" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-medium cursor-pointer transition shadow-2xs">
+          <span>Charger ontologie (.ttl / .owl)</span>
+          <input id="ontology-file-input" type="file" accept=".ttl,.owl,.rdf,.txt" class="sr-only" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Quick preset bar -->
+    <section aria-label="Cas cliniques rapides" class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 mr-1">Cas rapides :</span>
+          <button type="button" onclick="applyPreset('D1')" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">Cas D1</button>
+          <button type="button" onclick="applyPreset('D2')" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">Cas D2</button>
+          <button type="button" onclick="applyPreset('D3')" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">Cas D3</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="active-ontology-pill" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+            Aucune ontologie chargée
+          </span>
+          <button type="button" onclick="resetForm()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+            Nouveau cas
+          </button>
+        </div>
+      </div>
+      <div id="imported-summary" class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600">
+        <span class="font-semibold text-slate-800">Ontologie active :</span> Aucun fichier chargé. Cliquez sur <strong>Charger ontologie (.ttl / .owl)</strong> pour tester avec l'ontologie de départ ou votre ontologie complétée.
+      </div>
+    </section>
+
+    <!-- Main two-column workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left column: Clinical observation form -->
+      <section aria-label="Formulaire d'observations cliniques" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-6">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-slate-900">Observations du cas clinique</h2>
+          <div class="flex items-center gap-2">
+            <label for="case-name" class="text-xs font-medium text-slate-500">Code cas</label>
+            <input id="case-name" type="text" value="D1" oninput="evaluateCase()" class="w-24 px-3 py-1.5 text-sm font-medium rounded-xl border border-slate-300 bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+
+        <!-- Manifestations -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Manifestations cliniques</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="DouleurAbdominale" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Douleur abdominale (<code class="text-xs text-slate-500">DouleurAbdominale</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="Nausee" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Nausée (<code class="text-xs text-slate-500">Nausee</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="Vomissement" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Vomissement (<code class="text-xs text-slate-500">Vomissement</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="Fievre" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Fièvre (<code class="text-xs text-slate-500">Fievre</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="DefenseAbdominale" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Défense abdominale (<code class="text-xs text-slate-500">DefenseAbdominale</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" name="manifestation" value="AbsenceFievre" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Absence de fièvre (<code class="text-xs text-slate-500">AbsenceFievre</code>)</span>
+            </label>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition sm:col-span-2">
+              <input type="checkbox" name="manifestation" value="BrulureEpigastrique" class="h-4 w-4 rounded text-sky-600 border-slate-300 focus:ring-sky-500" onchange="evaluateCase()" />
+              <span class="text-sm text-slate-700">Brûlure épigastrique (<code class="text-xs text-slate-500">BrulureEpigastrique</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Exam, result, disease, CRP -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <label for="exam-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Examen médical</label>
+            <select id="exam-select" onchange="evaluateCase()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Aucun">Aucun</option>
+              <option value="EchographieAbdominale">EchographieAbdominale</option>
+              <option value="AnalyseCRP">AnalyseCRP</option>
+              <option value="EndoscopieDigestive">EndoscopieDigestive</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="result-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Résultat d'examen</label>
+            <select id="result-select" onchange="evaluateCase()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Aucun">Aucun</option>
+              <option value="ResultatPositif">ResultatPositif</option>
+              <option value="ResultatNegatif">ResultatNegatif</option>
+              <option value="ResultatNormal">ResultatNormal</option>
+              <option value="ResultatAnormal">ResultatAnormal</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="disease-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Maladie associée</label>
+            <select id="disease-select" onchange="evaluateCase()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Aucune">Aucune</option>
+              <option value="AppendiciteAigue">AppendiciteAigue</option>
+              <option value="GastroEnterite">GastroEnterite</option>
+              <option value="GastriteAigue">GastriteAigue</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="crp-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Valeur CRP (mg/L)</label>
+            <input id="crp-input" type="number" step="0.1" min="0" placeholder="ex. 82.5" oninput="evaluateCase()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column: Single evaluation output zone -->
+      <section aria-label="Résultats du raisonnement" class="lg:col-span-6 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Évaluation du cas sur l'ontologie chargée</h2>
+              <p id="ontology-source-subtitle" class="text-xs text-slate-500 mt-0.5">Chargez un fichier .ttl ou .owl pour lancer l'évaluation.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="rules-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0/4 règles</span>
+              <span id="active-case-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">Cas : D1</span>
+            </div>
+          </div>
+
+          <div id="consistency-alert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900"></div>
+
+          <div id="diagnostics-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <aside class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
+          <strong class="font-semibold">Rappel pédagogique :</strong> L'évaluation s'appuie sur les axiomes détectés dans le fichier chargé (.ttl ou .owl). Cet outil pédagogique simplifié ne remplace ni HermiT ni un avis médical réel.
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="src/ontologyEngine.js"></script>
+  <script>
+    const {
+      PRESETS,
+      escapeHtml,
+      parseOntologyContent,
+      checkDisjointContradictions,
+      evaluateCaseRules
+    } = window.OntologyEngine;
+
+    let loadedOntology = null;
+
+    function showBanner(message) {
+      const banner = document.getElementById('status-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      banner.style.opacity = '1';
+      clearTimeout(window.__bannerTimer);
+      window.__bannerTimer = setTimeout(() => {
+        banner.style.opacity = '0';
+        setTimeout(() => banner.classList.add('hidden'), 200);
+      }, 2800);
+    }
+
+    function handleOntologyText(fileName, content) {
+      loadedOntology = parseOntologyContent(fileName, content);
+
+      const pill = document.getElementById('active-ontology-pill');
+      pill.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200';
+      pill.textContent = 'Fichier : ' + loadedOntology.name;
+
+      const safeFileName = escapeHtml(fileName);
+      const rulesText = loadedOntology.definedClasses.length
+        ? escapeHtml(loadedOntology.definedClasses.join(', '))
+        : 'aucune règle équivalente détectée';
+
+      document.getElementById('imported-summary').innerHTML = `
+        <span class="font-semibold text-slate-800">Ontologie chargée :</span> <code class="text-sky-700">${safeFileName}</code>
+        • <strong>${loadedOntology.classes.length}</strong> classes
+        • <strong>${loadedOntology.individuals.length}</strong> individus
+        • <strong>${loadedOntology.inverseProperties.length}</strong> inverses
+        • <strong>${loadedOntology.disjointPairs.length}</strong> disjonctions
+        • Règles détectées : <code class="text-emerald-800">${rulesText}</code>.
+      `;
+
+      evaluateCase();
+      showBanner('Ontologie "' + fileName + '" chargée.');
+    }
+
+    function applyPreset(code) {
+      const preset = PRESETS[code];
+      if (!preset) return;
+
+      document.getElementById('case-name').value = preset.name;
+      document.querySelectorAll('input[name="manifestation"]').forEach(cb => {
+        cb.checked = preset.manifestations.includes(cb.value);
+      });
+      document.getElementById('exam-select').value = preset.exam;
+      document.getElementById('result-select').value = preset.result;
+      document.getElementById('disease-select').value = preset.disease;
+      document.getElementById('crp-input').value = preset.crp;
+
+      evaluateCase();
+      showBanner('Cas ' + code + ' chargé.');
+    }
+
+    function resetForm() {
+      document.getElementById('case-name').value = 'Cas_Nouveau';
+      document.querySelectorAll('input[name="manifestation"]').forEach(cb => {
+        cb.checked = false;
+      });
+      document.getElementById('exam-select').value = 'Aucun';
+      document.getElementById('result-select').value = 'Aucun';
+      document.getElementById('disease-select').value = 'Aucune';
+      document.getElementById('crp-input').value = '';
+
+      evaluateCase();
+      showBanner('Formulaire réinitialisé pour un nouveau cas.');
+    }
+
+    function getCurrentObservations() {
+      const name = (document.getElementById('case-name').value || '').trim() || 'Cas_Sans_Nom';
+      const manifestations = Array.from(document.querySelectorAll('input[name="manifestation"]:checked')).map(cb => cb.value);
+      const exam = document.getElementById('exam-select').value;
+      const result = document.getElementById('result-select').value;
+      const disease = document.getElementById('disease-select').value;
+      const crpRaw = (document.getElementById('crp-input').value || '').trim();
+      const crp = crpRaw !== '' && !Number.isNaN(parseFloat(crpRaw)) ? parseFloat(crpRaw) : null;
+
+      const tokens = new Set();
+      manifestations.forEach(m => tokens.add('m:' + m));
+      if (exam !== 'Aucun') tokens.add('exam:' + exam);
+      if (result !== 'Aucun') tokens.add('res:' + result);
+      if (disease !== 'Aucune') tokens.add('dis:' + disease);
+
+      return { name, manifestations, exam, result, disease, crp, tokens };
+    }
+
+    function getBadgeConfig(status) {
+      if (status === 'Confirmé / Déduit') {
+        return {
+          badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+          cardClass: 'border-emerald-300 bg-emerald-50/50'
+        };
+      }
+      if (status === 'Partiel') {
+        return {
+          badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
+          cardClass: 'border-amber-200 bg-amber-50/40'
+        };
+      }
+      if (status === 'Règle absente') {
+        return {
+          badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
+          cardClass: 'border-rose-200 bg-rose-50/40'
+        };
+      }
+      return {
+        badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200',
+        cardClass: 'border-slate-200 bg-white'
+      };
+    }
+
+    function renderDiagnostics(container, obs, ont) {
+      container.innerHTML = '';
+
+      if (!ont) {
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'sm:col-span-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center text-xs text-slate-600';
+        emptyCard.innerHTML = 'Aucune ontologie chargée. Importez votre fichier <code>.ttl</code> ou <code>.owl</code> (ontologie de départ ou ontologie complétée) pour évaluer ce cas.';
+        container.appendChild(emptyCard);
+        return;
+      }
+
+      const evaluations = evaluateCaseRules(obs, ont);
+
+      evaluations.forEach(({ ruleId, label, status, met, missing }) => {
+        const card = document.createElement('article');
+        const style = getBadgeConfig(status);
+        card.className = 'rounded-xl border p-3.5 transition ' + style.cardClass;
+
+        if (status === 'Règle absente') {
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <h3 class="text-xs font-semibold text-slate-900">${escapeHtml(label)}</h3>
+                <code class="text-[11px] text-slate-500">${escapeHtml(ruleId)}</code>
+              </div>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${style.badgeClass}">Règle absente</span>
+            </div>
+            <p class="text-[11px] text-rose-900 leading-relaxed">
+              Pas d'axiome d'équivalence (<code>Equivalent To</code>) pour <code>${escapeHtml(ruleId)}</code> dans ce fichier.
+            </p>
+          `;
+          container.appendChild(card);
+          return;
+        }
+
+        const metHtml = met.length
+          ? met.map(item => '<li class="text-[11px] text-emerald-900">• ' + escapeHtml(item) + '</li>').join('')
+          : '<li class="text-[11px] text-slate-400 italic">Aucune condition remplie</li>';
+
+        const missingHtml = missing.length
+          ? missing.map(item => '<li class="text-[11px] text-slate-600">• ' + escapeHtml(item) + '</li>').join('')
+          : '<li class="text-[11px] text-emerald-700 font-medium">Toutes les conditions sont réunies</li>';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-xs font-semibold text-slate-900">${escapeHtml(label)}</h3>
+              <code class="text-[11px] text-slate-500">${escapeHtml(ruleId)}</code>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${style.badgeClass}">${escapeHtml(status)}</span>
+          </div>
+          <div class="grid grid-cols-1 gap-2 pt-2 border-t border-slate-200/70">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 mb-1">Réunies (${met.length})</p>
+              <ul class="space-y-0.5">${metHtml}</ul>
+            </div>
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 mb-1">Manquantes (${missing.length})</p>
+              <ul class="space-y-0.5">${missingHtml}</ul>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function evaluateCase() {
+      try {
+        const obs = getCurrentObservations();
+        document.getElementById('active-case-badge').textContent = 'Cas : ' + obs.name;
+
+        const container = document.getElementById('diagnostics-list');
+        const rulesBadge = document.getElementById('rules-count-badge');
+        const subtitle = document.getElementById('ontology-source-subtitle');
+        const alertBox = document.getElementById('consistency-alert');
+
+        if (loadedOntology) {
+          rulesBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+          rulesBadge.textContent = loadedOntology.definedClasses.length + '/4 règles';
+          subtitle.textContent = 'Ontologie testée : ' + loadedOntology.name;
+        } else {
+          rulesBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+          rulesBadge.textContent = '0/4 règles';
+          subtitle.textContent = "Chargez un fichier .ttl ou .owl pour lancer l'évaluation.";
+        }
+
+        renderDiagnostics(container, obs, loadedOntology);
+
+        const contradictions = checkDisjointContradictions(obs, loadedOntology);
+        if (contradictions.length) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = '<strong>Conflit de disjonction détecté :</strong> ' + escapeHtml(contradictions.join(' '));
+        } else {
+          alertBox.classList.add('hidden');
+          alertBox.innerHTML = '';
+        }
+      } catch (err) {
+        showBanner("Erreur lors de l'évaluation du cas clinique.");
+      }
+    }
+
+    const fileInput = document.getElementById('ontology-file-input');
+
+    fileInput.addEventListener('change', function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const content = String((e.target && e.target.result) || '');
+          handleOntologyText(file.name, content);
+        } catch (err) {
+          showBanner("Impossible de lire ou analyser le fichier d'ontologie.");
+        }
+      };
+      reader.onerror = function () {
+        showBanner("Erreur de lecture du fichier.");
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('D1');
+    });
+  </script>
+</body>
+</html>

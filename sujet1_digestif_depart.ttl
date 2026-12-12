@@ -1,0 +1,55 @@
+@prefix : <http://example.org/diagnostic-digestif#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/diagnostic-digestif> a owl:Ontology ;
+    rdfs:label "Ontologie de depart - Diagnostic digestif"@fr .
+
+# =========================================================
+# Amorce de classes (a auditer, reorganiser et completer)
+# =========================================================
+:CasClinique a owl:Class .
+:ManifestationClinique a owl:Class .
+:Symptome a owl:Class .
+:SigneClinique a owl:Class .
+:ExamenMedical a owl:Class .
+:ResultatExamen a owl:Class .
+:Maladie a owl:Class .
+:Diagnostic a owl:Class .
+
+:DouleurAbdominale a owl:Class .
+:Nausee a owl:Class .
+:Vomissement a owl:Class .
+:Fievre a owl:Class .
+:BrulureEpigastrique a owl:Class .
+:DefenseAbdominale a owl:Class .
+:AbsenceFievre a owl:Class .
+
+:AnalyseCRP a owl:Class .
+:EchographieAbdominale a owl:Class .
+:EndoscopieDigestive a owl:Class .
+
+:ResultatPositif a owl:Class .
+:ResultatNegatif a owl:Class .
+:ResultatNormal a owl:Class .
+:ResultatAnormal a owl:Class .
+
+:AppendiciteAigue a owl:Class .
+:GastroEnterite a owl:Class .
+:GastriteAigue a owl:Class .
+
+# =========================================================
+# Proprietes (a verifier, completer : domaines, portees,
+# inverses, caracteristiques et annotations)
+# =========================================================
+:presenteManifestation a owl:ObjectProperty .
+:estPresenteeDans a owl:ObjectProperty .
+:aEffectueExamen a owl:ObjectProperty .
+:estEffectuePour a owl:ObjectProperty .
+:aPourResultat a owl:ObjectProperty .
+:associeA a owl:ObjectProperty .
+
+:aValeurCRP a owl:DatatypeProperty .
+:aIdentifiantCas a owl:DatatypeProperty .
